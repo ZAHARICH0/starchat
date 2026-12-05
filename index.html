@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StarChat — мессенджер</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Экран входа/регистрации -->
+<div id="authScreen" class="screen active">
+  <div class="auth-box">
+    <div class="logo">⭐ StarChat</div>
+    <div class="tabs">
+      <button class="tab active" data-tab="login">Вход</button>
+      <button class="tab" data-tab="register">Регистрация</button>
+    </div>
+    <form id="loginForm" class="form active">
+      <input type="text" id="loginUser" placeholder="Юзернейм" required>
+      <input type="password" id="loginPass" placeholder="Пароль" required>
+      <button type="submit">Войти</button>
+    </form>
+    <form id="registerForm" class="form">
+      <input type="text" id="regName" placeholder="Имя" required>
+      <input type="text" id="regUser" placeholder="Юзернейм (@username)" required>
+      <input type="password" id="regPass" placeholder="Пароль" required minlength="4">
+      <button type="submit">Создать аккаунт</button>
+    </form>
+  </div>
+</div>
+
+<!-- Главный экран -->
+<div id="mainScreen" class="screen">
+  <aside class="sidebar">
+    <div class="user-card" id="userCard">
+      <div class="avatar" id="myAvatar"></div>
+      <div class="user-info">
+        <div class="name" id="myName"></div>
+        <div class="stars">⭐ <span id="myStars">0</span></div>
+      </div>
+      <button class="icon-btn" id="settingsBtn" title="Настройки">⚙️</button>
+    </div>
+
+    <div class="actions">
+      <button id="dailyBtn" class="action-btn">🎁 Ежедневный подарок</button>
+      <button id="promoBtn" class="action-btn">🎟️ Ввести промокод</button>
+      <button id="searchBtn" class="action-btn">🔍 Поиск людей</button>
+    </div>
+
+    <div class="chats-list" id="chatsList"></div>
+
+    <button id="logoutBtn" class="logout-btn">Выйти</button>
+  </aside>
+
+  <main class="chat-area">
+    <div id="noChat" class="placeholder">
+      <div class="big-emoji">💬</div>
+      <p>Выбери чат или найди человека через поиск</p>
+    </div>
+    <div id="chatView" class="chat-view hidden">
+      <div class="chat-header" id="chatHeader">
+        <div class="avatar" id="chatAvatar"></div>
+        <div class="chat-info">
+          <div class="name" id="chatName"></div>
+          <div class="status" id="chatStatus">@username</div>
+        </div>
+        <div class="chat-actions">
+          <button id="sendStarsBtn" class="icon-btn" title="Отправить звёзды">⭐</button>
+          <button id="reportBtn" class="icon-btn" title="Пожаловаться">⚠️</button>
+          <button id="openProfileBtn" class="icon-btn" title="Профиль">👤</button>
+        </div>
+      </div>
+      <div class="messages" id="messages"></div>
+      <form class="message-input" id="messageForm">
+        <input type="text" id="messageText" placeholder="Напиши сообщение..." required>
+        <button type="submit">➤</button>
+      </form>
+    </div>
+  </main>
+</div>
+
+<!-- Модалки -->
+<div class="modal" id="settingsModal">
+  <div class="modal-content">
+    <h2>⚙️ Настройки</h2>
+    <label>Имя
+      <input type="text" id="setName">
+    </label>
+    <label>Аватар (эмодзи или URL)
+      <input type="text" id="setAvatar" placeholder="😎 или https://...">
+    </label>
+    <label>Сменить пароль
+      <input type="password" id="setPassword" placeholder="Оставь пустым, если не менять">
+    </label>
+    <div class="modal-buttons">
+      <button class="btn-primary" id="saveSettings">Сохранить</button>
+      <button class="btn-secondary" data-close>Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="searchModal">
+  <div class="modal-content">
+    <h2>🔍 Поиск людей</h2>
+    <input type="text" id="searchInput" placeholder="Имя или @юзернейм">
+    <div id="searchResults" class="search-results"></div>
+    <button class="btn-secondary" data-close>Закрыть</button>
+  </div>
+</div>
+
+<div class="modal" id="profileModal">
+  <div class="modal-content">
+    <div class="profile-view">
+      <div class="avatar big" id="profileAvatar"></div>
+      <h2 id="profileName"></h2>
+      <div class="profile-meta" id="profileMeta"></div>
+      <div class="profile-stars">⭐ <span id="profileStars">0</span> звёзд</div>
+    </div>
+    <div class="modal-buttons">
+      <button class="btn-primary" id="profileStartChat">💬 Написать</button>
+      <button class="btn-secondary" id="profileSendStars">⭐ Передать звёзды</button>
+      <button class="btn-secondary" id="profileReport">⚠️ Пожаловаться</button>
+      <button class="btn-secondary" data-close>Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="starsModal">
+  <div class="modal-content">
+    <h2>⭐ Отправить звёзды</h2>
+    <p>У тебя: <b id="starsAvailable">0</b> ⭐</p>
+    <input type="number" id="starsAmount" placeholder="Количество" min="1">
+    <input type="text" id="starsMessage" placeholder="Сообщение (необязательно)">
+    <div class="modal-buttons">
+      <button class="btn-primary" id="confirmSendStars">Отправить</button>
+      <button class="btn-secondary" data-close>Отмена</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="promoModal">
+  <div class="modal-content">
+    <h2>🎟️ Промокод</h2>
+    <input type="text" id="promoCode" placeholder="Введи код">
+    <div class="modal-buttons">
+      <button class="btn-primary" id="applyPromo">Активировать</button>
+      <button class="btn-secondary" data-close>Отмена</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="reportModal">
+  <div class="modal-content">
+    <h2>⚠️ Пожаловаться</h2>
+    <p>На пользователя: <b id="reportTarget"></b></p>
+    <select id="reportReason">
+      <option>Спам</option>
+      <option>Оскорбления</option>
+      <option>Мошенничество</option>
+      <option>Неприемлемый контент</option>
+      <option>Другое</option>
+    </select>
+    <textarea id="reportText" placeholder="Опиши подробнее..."></textarea>
+    <div class="modal-buttons">
+      <button class="btn-primary" id="sendReport">Отправить жалобу</button>
+      <button class="btn-secondary" data-close>Отмена</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="dailyModal">
+  <div class="modal-content center">
+    <div class="big-emoji">🎁</div>
+    <h2 id="dailyTitle">Ежедневный подарок!</h2>
+    <p id="dailyText"></p>
+    <button class="btn-primary" data-close>Круто!</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
